@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Curated Growth Journey — No.1 Grow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1f1bcb77ed956858===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ivory-bg': '#faf8f5',
+        'ivory-card': '#ffffff',
+        'ivory-muted': '#f5efe6',
+        'champagne': '#fef3c7',
+        'champagne-light': '#faf5ea',
+        'border-champagne': '#ede6d8',
+        'border-champagne-strong': '#ecdcb9',
+        'gold-accent': '#c59a3f',
+        'gold-dark': '#9a6714',
+        'gold-bright': '#e2b764',
+        'obsidian': '#1c1917',
+        'obsidian-hover': '#292524',
+        'stone-subtle': '#78716c',
+        'stone-text': '#44403c',
+        'success': '#14532d',
+        'on-success': '#ffffff',
+        'error': '#93000a',
+        'on-error': '#ffffff',
+        'error-container': '#ffdad6',
+        'on-error-container': '#93000a',
+        'light-primary': '#1c1917',
+        'light-on-primary': '#fbf8f3',
+        'light-secondary': '#9a6714',
+        'light-on-secondary': '#ffffff',
+        'light-surface': '#faf8f5',
+        'light-on-surface': '#1c1917',
+        'light-surface-container': '#ffffff',
+        'light-surface-variant': '#faf5ea',
+        'light-on-surface-variant': '#44403c',
+        'light-outline': '#ede6d8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'gap-chip': '10px',
+        'gap-grid': '12px',
+        'card-pad': '14px',
+        'page-x': '16px',
+        'section-y': '20px',
+        'cta-pad-y': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'eyebrow': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'eyebrow': ['11px', { lineHeight: '14px', letterSpacing: '1.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'progress-fill': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'progress-fill': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'progress-fill': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    /* ---------- Premium card-stack motion ---------- */
+    :root {
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-soft: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    .stack-card { will-change: transform, opacity; transform-origin: 50% 100%; }
+
+    /* Rest states (also the end frame of the entrance) */
+    .stack-left  { transform: rotate(-5deg); }
+    .stack-right { transform: rotate(5deg); }
+    .stack-front { transform: none; }
+
+    .stack-left {
+      animation:
+        stack-fan-left 1100ms var(--ease-out-expo) 250ms both,
+        stack-sway-left 7s var(--ease-soft) 1500ms infinite;
+    }
+    .stack-right {
+      animation:
+        stack-fan-right 1100ms var(--ease-out-expo) 350ms both,
+        stack-sway-right 7s var(--ease-soft) 1600ms infinite;
+    }
+    .stack-front {
+      overflow: hidden;
+      animation:
+        stack-rise 900ms var(--ease-out-expo) 80ms both,
+        stack-float 6s var(--ease-soft) 1200ms infinite;
+    }
+
+    /* Entrance: cards start gathered at the centre, then fan out */
+    @keyframes stack-fan-left {
+      0%   { opacity: 0; transform: translate(71px, 36px) rotate(0deg) scale(0.9); }
+      35%  { opacity: 1; }
+      100% { opacity: 1; transform: rotate(-5deg); }
+    }
+    @keyframes stack-fan-right {
+      0%   { opacity: 0; transform: translate(-71px, 36px) rotate(0deg) scale(0.9); }
+      35%  { opacity: 1; }
+      100% { opacity: 1; transform: rotate(5deg); }
+    }
+    @keyframes stack-rise {
+      0%   { opacity: 0; transform: translateY(48px) scale(0.94); }
+      60%  { opacity: 1; }
+      100% { opacity: 1; transform: none; }
+    }
+
+    /* Idle: barely-there breathing so the stack feels alive */
+    @keyframes stack-sway-left {
+      0%, 100% { transform: rotate(-5deg); }
+      50%      { transform: translateY(-3px) rotate(-6.2deg); }
+    }
+    @keyframes stack-sway-right {
+      0%, 100% { transform: rotate(5deg); }
+      50%      { transform: translateY(-3px) rotate(6.2deg); }
+    }
+    @keyframes stack-float {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+
+    /* One-time champagne sheen across the front card */
+    .stack-front::after {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%);
+      transform: translateX(-120%);
+      pointer-events: none;
+      animation: stack-sheen 1600ms var(--ease-soft) 1100ms 1 both;
+    }
+    @keyframes stack-sheen {
+      to { transform: translateX(120%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stack-card, .stack-front::after { animation: none !important; }
+      .stack-front::after { display: none; }
+    }
+
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased overflow-x-hidden">
+  <div class="min-h-[100dvh] w-full max-w-md mx-auto px-5 pt-10 pb-6 flex flex-col">
+
+    <!-- Top Hero Copy -->
+    <header class="flex flex-col items-center text-center gap-3">
+      <div class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-champagne-light border border-border-champagne-strong">
+        <span class="material-symbols-outlined text-[16px] text-gold-accent" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">auto_awesome</span>
+        <span class="font-eyebrow text-eyebrow uppercase text-gold-dark">No.1 Grow</span>
+      </div>
+      <h1 class="font-headline text-headline-lg text-obsidian text-balance mt-1">Curated<br>Growth Journey</h1>
+      <p class="font-body text-body-lg text-stone-subtle text-pretty max-w-[310px]">10 minutes a day of curated insights, personalised for your business growth.</p>
+    </header>
+
+    <!-- Center Fanned Card Trio -->
+    <main class="flex-1 flex items-center justify-center pt-3 pb-4">
+      <div class="relative w-full max-w-[360px] h-[420px]" aria-label="Preview of curated content">
+
+        <!-- Back Left Card: Course -->
+        <article class="stack-card stack-left absolute top-0 left-1/2 -ml-[162px] w-[182px] h-[278px] p-3.5 rounded-[20px] bg-[#f5e6e0] border border-[#e8cfc5] shadow-[0_12px_28px_-10px_rgba(120,72,56,0.28)] flex flex-col gap-2.5 z-10">
+          <span class="self-start inline-flex items-center h-6 px-2.5 rounded-full bg-white/70 border border-[#e8cfc5] text-[#9a5a44]">
+            <span class="font-eyebrow text-[10px] leading-none tracking-[1px] font-bold uppercase">Course</span>
+          </span>
+          <h2 class="font-title text-title-sm text-obsidian line-clamp-3">Level up your business &ndash; Next level growth</h2>
+          <div class="flex items-center gap-1.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrALQ9C1UC4VOUshj4BE7mYaBDE4r81-aiNML4NBXIxtnsqkM19yR9WBCnQDXSpibkbiGyFKNqLeYr_VXkTJQrTv6dX3qKJr6rsQ8lhRUdVXzVgOg_kbUOTBVvmORvShoVc_kzpbC0qSJZcdBdyl_eft0kcO_dHQUl28pBp8saXLqknqtzQOdkQHby2eYk784OOT3xC9UXKdtP4qWilS2wp24f5GwfLz6ROExygmC4KWTov2Q3PwqMuj5A" alt="" class="w-6 h-6 rounded-full object-cover border border-white shrink-0">
+            <span class="font-label text-label-sm text-[#6b4a3f] truncate">Madhavan</span>
+          </div>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrALQ9C1UC4VOUshj4BE7mYaBDE4r81-aiNML4NBXIxtnsqkM19yR9WBCnQDXSpibkbiGyFKNqLeYr_VXkTJQrTv6dX3qKJr6rsQ8lhRUdVXzVgOg_kbUOTBVvmORvShoVc_kzpbC0qSJZcdBdyl_eft0kcO_dHQUl28pBp8saXLqknqtzQOdkQHby2eYk784OOT3xC9UXKdtP4qWilS2wp24f5GwfLz6ROExygmC4KWTov2Q3PwqMuj5A" alt="Business mentor in sunlit office" class="w-full flex-1 min-h-0 rounded-xl object-cover border border-white/70">
+        </article>
+
+        <!-- Back Right Card: Challenge -->
+        <article class="stack-card stack-right absolute top-3 left-1/2 -ml-[20px] w-[182px] h-[278px] p-3.5 rounded-[20px] bg-[#e6ebdf] border border-[#cfd8c4] shadow-[0_12px_28px_-10px_rgba(62,84,56,0.28)] flex flex-col gap-2.5 z-[11]">
+          <div class="flex items-center gap-1">
+            <span class="inline-flex items-center h-6 px-2 rounded-full bg-white/70 border border-[#cfd8c4] text-[#4f6645] whitespace-nowrap">
+              <span class="font-eyebrow text-[10px] leading-none tracking-[0.8px] font-bold uppercase">Challenge</span>
+            </span>
+            <span class="inline-flex items-center h-6 px-2 rounded-full bg-champagne border border-border-champagne-strong text-obsidian whitespace-nowrap">
+              <span class="font-eyebrow text-[10px] leading-none tracking-[0.4px] font-bold uppercase">+10 pts</span>
+            </span>
+          </div>
+          <h2 class="font-title text-title-sm text-obsidian line-clamp-3">Share Your Company Vision</h2>
+          <p class="font-body text-body-sm text-[#4a5544] line-clamp-4">Align your leadership team around clear 90-day milestones and gather feedback.</p>
+          <span class="mt-auto w-full inline-flex items-center justify-center h-9 rounded-full bg-obsidian text-light-on-primary font-label text-label-sm">Join</span>
+        </article>
+
+        <!-- Front Center Card: Insight -->
+        <article class="stack-card stack-front absolute top-[112px] left-1/2 -ml-[108px] w-[216px] p-4 rounded-[20px] bg-gradient-to-b from-[#fbf0d9] to-[#f6e5c3] border-2 border-gold-accent shadow-[0_24px_48px_-12px_rgba(28,25,23,0.32)] flex flex-col gap-2.5 z-20">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center h-6 px-2.5 rounded-full bg-white/80 border border-border-champagne-strong text-gold-dark">
+              <span class="font-eyebrow text-[10px] leading-none tracking-[1px] font-bold uppercase">Insight</span>
+            </span>
+            <span class="material-symbols-outlined text-[20px] text-gold-accent" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">bookmark</span>
+          </div>
+          <h2 class="font-title text-title-md text-obsidian">The Cost of Low Pricing</h2>
+          <p class="font-body text-body-md text-stone-text line-clamp-3">Stop underpricing. You&rsquo;re just inviting high-maintenance clients to burn your margin.</p>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrz9zxtM0F7vXg8X00iSgiDD6aruKHdmDGhE3Dp_E3PwVv7QML387FReUUqTreFtQu6o-SdiJ_41gPLZk4JzqcEhPmS382K3Wdkej8XhkvQ247fwyzFYsDeHkXa3hdqInD9wdELIrO7MSWZsnBgwrwVMhk5HVHwtorN1mm2SHbkHlg-hZE_8iuPkYFm5GHsWjOx2phwrtMvbShiuBLK-poIIbT_4wfgsVEx2L1DH0B1iywQfmFs67LH5dX1A" alt="Financial growth charts and calculator on a warm desk" class="w-full h-28 rounded-xl object-cover border border-white/70">
+        </article>
+
+      </div>
+    </main>
+
+    <!-- Bottom CTA Stack -->
+    <footer class="flex flex-col items-center gap-2">
+      <button id="startGrowingBtn" type="button" class="w-full h-14 inline-flex items-center justify-center gap-2 px-6 rounded-lg bg-obsidian hover:bg-obsidian-hover text-light-on-primary shadow-lg active:scale-[0.98] transition-transform duration-state-change ease-state-change cursor-pointer">
+        <span class="font-title text-title-md">Start Growing</span>
+        <span class="material-symbols-outlined text-[20px] text-gold-bright" aria-hidden="true">arrow_forward</span>
+      </button>
+      <button type="button" class="h-11 inline-flex items-center justify-center px-4 rounded-full text-stone-subtle hover:text-obsidian hover:bg-ivory-muted active:scale-95 transition-colors duration-state-change ease-state-change cursor-pointer">
+        <span class="font-label text-label-md">Will do this later</span>
+      </button>
+    </footer>
+
+  </div>
+
+<script>
+  document.getElementById('startGrowingBtn').addEventListener('click', function () {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'start-growing' }, '*');
+    } else {
+      window.location.href = 'screen-2.html';
+    }
+  });
+</script>
+</body></html>

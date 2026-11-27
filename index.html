@@ -1,0 +1,898 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<meta content="mobile_blank" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "ivory-bg": "#faf8f5",
+            "ivory-card": "#ffffff",
+            "ivory-muted": "#f5efe6",
+            "champagne": "#fef3c7",
+            "champagne-light": "#faf5ea",
+            "border-champagne": "#ede6d8",
+            "gold-accent": "#c59a3f",
+            "gold-dark": "#9a6714",
+            "obsidian": "#1c1917",
+            "obsidian-hover": "#292524",
+            "stone-subtle": "#78716c",
+            "stone-text": "#44403c"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body {
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+        overscroll-behavior: none;
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 16px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 12px);
+      }
+    }
+    body {
+      min-height: max(884px, 100dvh);
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  
+
+      /* ---------- List view for pill questions (toggle) ---------- */
+      .view-list .choice-group { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+      .view-list .choice-group > button {
+        width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between;
+        padding: 0 16px !important; border-radius: 16px !important; text-align: left;
+        font-size: 15px !important; line-height: 20px; font-weight: 600 !important;
+        background: #ffffff !important; color: #1c1917 !important; border: 1px solid #ede6d8 !important;
+        box-shadow: 0 4px 20px rgba(28,25,23,0.03) !important;
+      }
+      .view-list .choice-group > button::after {
+        content: ""; width: 22px; height: 22px; flex-shrink: 0; margin-left: 12px; border-radius: 9999px;
+        border: 2px solid #e2d6bf; box-sizing: border-box;
+        font-family: 'Material Symbols Outlined'; font-size: 15px; line-height: 18px; text-align: center;
+        font-feature-settings: 'liga'; color: transparent; transition: all .2s ease;
+      }
+      .view-list .choice-group > button[data-selected="true"] {
+        background: #faf5ea !important; border-color: #c59a3f !important;
+        box-shadow: 0 0 0 1px #c59a3f, 0 6px 20px rgba(197,154,63,0.14) !important;
+      }
+      .view-list .choice-group > button[data-selected="true"]::after {
+        content: "check"; background: #1c1917; border-color: #1c1917; color: #e2b764; font-weight: 700;
+      }
+</style>
+</head>
+<body class="bg-[#faf8f5] font-sans text-[#1c1917] antialiased flex flex-col justify-between min-h-screen">
+<!-- Onboarding Overlay: screen-1.html -> screen-2.html -> index.html -->
+<div id="welcomeOverlay" style="position:fixed;inset:0;z-index:9999;background:#faf8f5;overflow:hidden;transition:opacity .45s cubic-bezier(.16,1,.3,1), transform .45s cubic-bezier(.16,1,.3,1);">
+  <iframe id="onbScreen1" src="screen-1.html" title="Welcome" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#faf8f5;transition:transform .55s cubic-bezier(.16,1,.3,1), opacity .55s ease;"></iframe>
+  <iframe id="onbScreen2" src="screen-2.html" title="Choose your path" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#faf8f5;transform:translateX(100%);transition:transform .55s cubic-bezier(.16,1,.3,1);"></iframe>
+</div>
+<script>
+  (function () {
+    var overlay = document.getElementById('welcomeOverlay');
+    var s1 = document.getElementById('onbScreen1');
+    var s2 = document.getElementById('onbScreen2');
+    document.documentElement.style.overflow = 'hidden';
+    window.addEventListener('message', function (e) {
+      if (!e.data) return;
+      if (e.data.type === 'start-growing') {
+        s1.style.transform = 'translateX(-30%)';
+        s1.style.opacity = '0.4';
+        s2.style.transform = 'translateX(0)';
+        setTimeout(function () { s1.remove(); }, 600);
+      } else if (e.data.type === 'screen2-continue') {
+        overlay.style.opacity = '0';
+        overlay.style.transform = 'translateX(-24px)';
+        overlay.style.pointerEvents = 'none';
+        document.documentElement.style.overflow = '';
+        setTimeout(function () { overlay.remove(); window.scrollTo(0, 0); }, 480);
+      }
+    });
+  })();
+</script>
+
+<!-- Top Navigation & Progress Header -->
+<header class="w-full pt-safe px-4 pt-3 pb-3 bg-[#faf8f5]/95 backdrop-blur-md sticky top-0 z-30">
+<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 mb-3">
+<!-- Left cell: brand on step 1, back button on steps 2-3 -->
+<div class="flex items-center justify-start min-w-0" id="header-left">
+<button aria-label="Go Back" class="flex items-center justify-center w-9 h-9 rounded-full bg-white border border-[#ede6d8] text-[#1c1917] hover:bg-[#f5efe6] shadow-sm active:scale-95 transition-all shrink-0" id="btn-back">
+<span class="material-symbols-outlined text-[19px]">chevron_left</span>
+</button>
+<div class="inline-flex items-center gap-1.5 whitespace-nowrap" id="header-brand">
+<span class="material-symbols-outlined text-[#c59a3f] text-[17px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="text-[11px] uppercase tracking-[0.12em] text-[#9a6714] font-bold">No.1 Grow</span>
+</div>
+</div>
+<!-- Centre cell: brand + step count on steps 2+ -->
+<div class="flex flex-col items-center justify-center gap-0.5" id="header-center"></div>
+<!-- Step count (step 1 only) + Close (right) -->
+<div class="flex items-center justify-end gap-2" id="header-right">
+<span class="text-[12px] font-semibold text-[#78716c] tabular-nums whitespace-nowrap" id="step-indicator" aria-live="polite">Step 1 of 8</span>
+<button aria-label="Close" class="flex items-center justify-center w-9 h-9 rounded-full bg-white border border-[#ede6d8] text-[#1c1917] hover:bg-[#f5efe6] shadow-sm active:scale-95 transition-all shrink-0" id="btn-close">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Segmented / Fluid Progress Bar -->
+<div class="w-full bg-[#ede6d8] h-1.5 rounded-full overflow-hidden">
+<div class="h-full bg-[#1c1917] rounded-full transition-all duration-300 ease-out" id="progress-bar-fill" style="width: 100%;"></div>
+</div>
+</header>
+<!-- Step Content Container -->
+<main class="flex-1 w-full max-w-md mx-auto px-4 pt-5 pb-16 flex flex-col justify-start">
+<!-- STEP 1: BUSINESS STAGE (Preserved for full traversal) -->
+<section class="hidden flex-col gap-4" id="step-1">
+<div class="flex flex-col">
+<div class="hidden items-center gap-2 mb-1.5">
+<span class="w-2 h-2 rounded-full bg-[#c59a3f]"></span>
+<span class="text-xs uppercase tracking-wider font-semibold text-[#c59a3f]">Stage Selection</span>
+</div>
+<h1 class="text-[23px] text-[#1c1917] font-bold tracking-tight leading-tight">What stage is your business in?</h1>
+<p class="text-xs text-[#78716c] mt-1.5">Pick the phase that best reflects your current operational milestone</p>
+</div>
+<div class="grid grid-cols-2 gap-3 mt-2" id="stage-grid">
+<!-- Card 1 -->
+<button class="stage-card group relative flex flex-col items-start gap-2.5 p-3.5 rounded-2xl bg-white border border-[#ede6d8] shadow-[0_4px_20px_rgba(28,25,23,0.03)] text-left transition-all active:scale-[0.98]" data-stage="idea" type="button">
+<div class="flex items-center justify-between w-full">
+<div class="stage-icon-wrap flex items-center justify-center w-9 h-9 rounded-xl bg-[#faf5ea] border border-[#f1e5cb] text-[#9a6714] transition-colors">
+<span class="material-symbols-outlined text-[19px]">lightbulb</span>
+</div>
+<span class="stage-check material-symbols-outlined text-[19px] text-[#1c1917] opacity-0 scale-75 transition-all" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex flex-col min-w-0 w-full">
+<span class="text-[14px] font-bold text-[#1c1917] leading-snug">Just an idea</span>
+<span class="text-[11px] text-[#78716c] mt-0.5 line-clamp-1">Validating &amp; planning</span>
+</div>
+</button>
+<!-- Card 2 -->
+<button class="stage-card group relative flex flex-col items-start gap-2.5 p-3.5 rounded-2xl bg-white border border-[#ede6d8] shadow-[0_4px_20px_rgba(28,25,23,0.03)] text-left transition-all active:scale-[0.98]" data-stage="started" type="button">
+<div class="flex items-center justify-between w-full">
+<div class="stage-icon-wrap flex items-center justify-center w-9 h-9 rounded-xl bg-[#faf5ea] border border-[#f1e5cb] text-[#9a6714] transition-colors">
+<span class="material-symbols-outlined text-[19px]">rocket_launch</span>
+</div>
+<span class="stage-check material-symbols-outlined text-[19px] text-[#1c1917] opacity-0 scale-75 transition-all" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex flex-col min-w-0 w-full">
+<span class="text-[14px] font-bold text-[#1c1917] leading-snug">Just started (0–1 yr)</span>
+<span class="text-[11px] text-[#78716c] mt-0.5 line-clamp-1">Early traction &amp; setup</span>
+</div>
+</button>
+<!-- Card 3 (Active) -->
+<button class="stage-card group relative flex flex-col items-start gap-2.5 p-3.5 rounded-2xl bg-[#faf5ea] border-2 border-[#c59a3f] shadow-[0_4px_20px_rgba(197,154,63,0.12)] text-left transition-all active:scale-[0.98]" data-selected="true" data-stage="growing" type="button">
+<div class="flex items-center justify-between w-full">
+<div class="stage-icon-wrap flex items-center justify-center w-9 h-9 rounded-xl bg-[#1c1917] text-[#fef3c7] transition-colors shadow-xs">
+<span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+</div>
+<span class="stage-check material-symbols-outlined text-[19px] text-[#1c1917] opacity-100 scale-100 transition-all" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex flex-col min-w-0 w-full">
+<span class="text-[14px] text-[#1c1917] font-bold leading-snug">Running &amp; growing</span>
+<span class="text-[11px] text-[#9a6714] font-medium mt-0.5 line-clamp-1">Optimising &amp; expanding</span>
+</div>
+</button>
+<!-- Card 4 -->
+<button class="stage-card group relative flex flex-col items-start gap-2.5 p-3.5 rounded-2xl bg-white border border-[#ede6d8] shadow-[0_4px_20px_rgba(28,25,23,0.03)] text-left transition-all active:scale-[0.98]" data-stage="scaling" type="button">
+<div class="flex items-center justify-between w-full">
+<div class="stage-icon-wrap flex items-center justify-center w-9 h-9 rounded-xl bg-[#faf5ea] border border-[#f1e5cb] text-[#9a6714] transition-colors">
+<span class="material-symbols-outlined text-[19px]">domain</span>
+</div>
+<span class="stage-check material-symbols-outlined text-[19px] text-[#1c1917] opacity-0 scale-75 transition-all" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex flex-col min-w-0 w-full">
+<span class="text-[14px] font-bold text-[#1c1917] leading-snug">Established / scaling</span>
+<span class="text-[11px] text-[#78716c] mt-0.5 line-clamp-1">Multi-team &amp; mature</span>
+</div>
+</button>
+</div>
+</section>
+<!-- STEP 2: PRIMARY INDUSTRY (Preserved for full traversal) -->
+<section class="hidden flex-col gap-4" id="step-2">
+<div class="flex flex-col">
+<div class="hidden items-center gap-2 mb-1.5">
+<span class="w-2 h-2 rounded-full bg-[#c59a3f]"></span>
+<span class="text-xs uppercase tracking-wider font-semibold text-[#c59a3f]">Industry Sector</span>
+</div>
+<h1 class="text-[23px] text-[#1c1917] font-bold tracking-tight leading-tight">What type of business is it?</h1>
+<p class="text-xs text-[#78716c] mt-1.5">Select all that apply</p>
+</div>
+<div class="choice-group flex flex-wrap gap-2.5 mt-2" id="sector-chips">
+<button class="sector-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="true" data-selected="true">
+          Retail / Trade
+        </button>
+<button class="sector-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Services
+        </button>
+<button class="sector-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Manufacturing
+        </button>
+<button class="sector-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Food &amp; Beverage
+        </button>
+<button class="sector-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Tech / Online
+        </button>
+<button class="sector-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Other
+        </button>
+</div>
+</section>
+<!-- STEP 3: TEAM SIZE -->
+<section class="hidden flex-col gap-4" id="step-3">
+<div class="flex flex-col">
+<h1 class="text-[23px] text-[#1c1917] font-bold tracking-tight leading-tight">How big is your team?</h1>
+<p class="text-xs text-[#78716c] mt-1.5">Select one</p>
+</div>
+<div class="choice-group flex flex-wrap gap-2.5 mt-2" id="team-chips" role="radiogroup" aria-label="Team size">
+<button class="team-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="true" data-selected="true">
+          Just me
+        </button>
+<button class="team-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="false">
+          2&ndash;10
+        </button>
+<button class="team-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="false">
+          11&ndash;50
+        </button>
+<button class="team-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="false">
+          50+
+        </button>
+</div>
+</section>
+<!-- STEP 4: BIGGEST CHALLENGES -->
+<section class="hidden flex-col gap-4" id="step-4">
+<div class="flex flex-col">
+<h1 class="text-[23px] text-[#1c1917] font-bold tracking-tight leading-tight">What are your biggest challenges right now?</h1>
+<p class="text-xs text-[#78716c] mt-1.5">Select all that apply</p>
+</div>
+<div class="choice-group flex flex-wrap gap-2.5 mt-2" id="challenge-chips">
+<button class="challenge-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="true" data-selected="true">
+          Getting customers
+        </button>
+<button class="challenge-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Cash flow
+        </button>
+<button class="challenge-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Hiring / team
+        </button>
+<button class="challenge-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Operations
+        </button>
+<button class="challenge-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Marketing
+        </button>
+<button class="challenge-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Time management
+        </button>
+</div>
+</section>
+<!-- STEP 5: 3-MONTH GOAL -->
+<section class="hidden flex-col gap-4" id="step-5">
+<div class="flex flex-col">
+<h1 class="text-[23px] text-[#1c1917] font-bold tracking-tight leading-tight">Your main goal for the next 3&nbsp;months?</h1>
+<p class="text-xs text-[#78716c] mt-1.5">Select all that apply</p>
+</div>
+<div class="choice-group flex flex-wrap gap-2.5 mt-2" id="goal-chips">
+<button class="goal-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="true" data-selected="true">
+          More sales
+        </button>
+<button class="goal-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          New customers
+        </button>
+<button class="goal-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Launch a product
+        </button>
+<button class="goal-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Cut costs
+        </button>
+<button class="goal-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Build the team
+        </button>
+<button class="goal-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Improve my skills
+        </button>
+</div>
+</section>
+<!-- STEP 6: LEARNING TOPICS -->
+<section class="hidden flex-col gap-4" id="step-6">
+<div class="flex flex-col">
+<h1 class="text-[23px] text-[#1c1917] font-bold tracking-tight leading-tight">What do you want to learn about?</h1>
+<p class="text-xs text-[#78716c] mt-1.5">Select all that apply</p>
+</div>
+<div class="choice-group flex flex-wrap gap-2.5 mt-2" id="learn-chips">
+<button class="learn-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="true" data-selected="true">
+          Marketing
+        </button>
+<button class="learn-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Sales
+        </button>
+<button class="learn-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Finance
+        </button>
+<button class="learn-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Leadership
+        </button>
+<button class="learn-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Operations
+        </button>
+<button class="learn-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="checkbox" aria-checked="false">
+          Digital / Online
+        </button>
+</div>
+</section>
+<!-- STEP 7: CONTENT LANGUAGE -->
+<section class="hidden flex-col gap-4" id="step-7">
+<div class="flex flex-col">
+<h1 class="text-[23px] text-[#1c1917] font-bold tracking-tight leading-tight">Which language do you prefer for content?</h1>
+<p class="text-xs text-[#78716c] mt-1.5">Select one</p>
+</div>
+<div class="choice-group flex flex-wrap gap-2.5 mt-2" id="lang-chips" role="radiogroup" aria-label="Content language">
+<button class="lang-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="true" data-selected="true">
+          English
+        </button>
+<button class="lang-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="false">
+          Malayalam
+        </button>
+<button class="lang-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="false">
+          Hindi
+        </button>
+<button class="lang-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="false">
+          Tamil
+        </button>
+</div>
+</section>
+<!-- STEP 8: DAILY REMINDER TIME (final step) -->
+<section class="hidden flex-col gap-4" id="step-8">
+<div class="flex flex-col">
+<h1 class="text-[23px] text-[#1c1917] font-bold tracking-tight leading-tight">When should we remind you each day?</h1>
+<p class="text-xs text-[#78716c] mt-1.5">Select one</p>
+</div>
+<div class="choice-group flex flex-wrap gap-2.5 mt-2" id="remind-chips" role="radiogroup" aria-label="Daily reminder time">
+<button class="remind-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="true" data-selected="true">
+          Morning (8:00 AM)
+        </button>
+<button class="remind-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="false">
+          Noon (12:00 PM)
+        </button>
+<button class="remind-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="false">
+          Evening (6:00 PM)
+        </button>
+<button class="remind-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95" type="button" role="radio" aria-checked="false">
+          Night (9:00 PM)
+        </button>
+</div>
+</section>
+<!-- (HIDDEN) TOP FOCUS AREAS & DAILY BRIEF REVEAL: removed from flow, kept for reuse -->
+<section class="hidden flex-col gap-5" id="step-focus-hidden" aria-hidden="true">
+<!-- Title & Isolated Header -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-[#c59a3f]"></span>
+<span class="text-[11px] font-bold uppercase tracking-wider text-[#9a6714]">Final Step</span>
+</div>
+<!-- Counter Badge in Champagne Pill -->
+<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide bg-[#fef3c7] text-[#92400e] border border-[#ecdcb9] shadow-2xs" id="focus-counter">
+            2 / 3 selected
+          </span>
+</div>
+<h1 class="text-[23px] text-[#1c1917] font-bold tracking-tight leading-tight">
+          Select your top focus areas
+        </h1>
+<p class="text-xs text-[#78716c] leading-relaxed">
+          Choose up to 3 priority growth targets for your 10-min daily insights
+        </p>
+</div>
+<!-- Focus Area Options with Micro-Icons & Clean Pills -->
+<div class="flex flex-wrap gap-2.5 pt-1" id="focus-chips">
+<!-- 1. Raising Funds (Selected) -->
+<button class="focus-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95" data-icon="payments" data-selected="true" type="button">
+<span class="material-symbols-outlined text-[15px] text-[#e2b764] leading-none focus-check-icon">check</span>
+<span class="material-symbols-outlined text-[15px] text-[#d6d3d1] leading-none focus-cat-icon">payments</span>
+<span class="chip-label">Raising Funds</span>
+</button>
+<!-- 2. B2B Sales (Selected) -->
+<button class="focus-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95" data-icon="handshake" data-selected="true" type="button">
+<span class="material-symbols-outlined text-[15px] text-[#e2b764] leading-none focus-check-icon">check</span>
+<span class="material-symbols-outlined text-[15px] text-[#d6d3d1] leading-none focus-cat-icon">handshake</span>
+<span class="chip-label">B2B Sales</span>
+</button>
+<!-- 3. Govt Schemes & Subsidies -->
+<button class="focus-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs hover:border-[#d6c7ae] transition-all active:scale-95" data-icon="account_balance" type="button">
+<span class="material-symbols-outlined text-[15px] text-[#9a6714] leading-none focus-cat-icon">account_balance</span>
+<span class="chip-label">Govt Schemes &amp; Subsidies</span>
+</button>
+<!-- 4. Operations & Efficiency -->
+<button class="focus-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs hover:border-[#d6c7ae] transition-all active:scale-95" data-icon="settings_suggest" type="button">
+<span class="material-symbols-outlined text-[15px] text-[#9a6714] leading-none focus-cat-icon">settings_suggest</span>
+<span class="chip-label">Operations &amp; Efficiency</span>
+</button>
+<!-- 5. Executive Leadership -->
+<button class="focus-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs hover:border-[#d6c7ae] transition-all active:scale-95" data-icon="groups" type="button">
+<span class="material-symbols-outlined text-[15px] text-[#9a6714] leading-none focus-cat-icon">groups</span>
+<span class="chip-label">Executive Leadership</span>
+</button>
+<!-- 6. Digital Marketing & Branding -->
+<button class="focus-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs hover:border-[#d6c7ae] transition-all active:scale-95" data-icon="campaign" type="button">
+<span class="material-symbols-outlined text-[15px] text-[#9a6714] leading-none focus-cat-icon">campaign</span>
+<span class="chip-label">Digital Marketing &amp; Branding</span>
+</button>
+<!-- 7. Export & International Trade -->
+<button class="focus-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs hover:border-[#d6c7ae] transition-all active:scale-95" data-icon="public" type="button">
+<span class="material-symbols-outlined text-[15px] text-[#9a6714] leading-none focus-cat-icon">public</span>
+<span class="chip-label">Export &amp; International Trade</span>
+</button>
+<!-- 8. Tax & Compliance -->
+<button class="focus-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs hover:border-[#d6c7ae] transition-all active:scale-95" data-icon="verified_user" type="button">
+<span class="material-symbols-outlined text-[15px] text-[#9a6714] leading-none focus-cat-icon">verified_user</span>
+<span class="chip-label">Tax &amp; Compliance</span>
+</button>
+</div>
+<!-- High-Value Teaser Card (Directly Below Selected Items) -->
+<div class="mt-2 flex items-center gap-3.5 p-4 rounded-2xl bg-[#faf5ea] border border-[#ecdcb9] shadow-[0_4px_20px_rgba(28,25,23,0.03)] transition-all">
+<!-- Gold Container Clock Icon -->
+<div class="flex items-center justify-center w-11 h-11 rounded-xl bg-white border border-[#ede6d8] text-[#c59a3f] shadow-xs shrink-0">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">schedule</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="text-[14px] font-bold text-[#1c1917] leading-snug">Your 10–min daily brief is ready</span>
+</div>
+<span class="text-xs text-[#78716c] mt-0.5 leading-snug">
+            3 bite-sized plays tailored to Kerala's ecosystem
+          </span>
+</div>
+</div>
+</section>
+</main>
+<!-- View toggle: pills <-> full-width rows (steps 2+), fixed bottom-left above the CTA -->
+<div class="hidden fixed left-5 z-40" id="view-toggle-wrap" style="bottom: 156px;">
+<button type="button" id="view-toggle" aria-pressed="false" class="inline-flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full bg-white/95 backdrop-blur-md border border-[#ede6d8] text-[12px] font-semibold text-[#78716c] shadow-sm hover:text-[#1c1917] hover:border-[#c59a3f] active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[16px]" id="view-toggle-icon">view_agenda</span>
+<span id="view-toggle-label">List view</span>
+</button>
+</div>
+<!-- Bottom Fixed Bar & Primary CTA -->
+<footer class="sticky bottom-0 z-30 w-full bg-[#faf8f5]/95 backdrop-blur-md px-5 pt-3 pb-6">
+<div class="max-w-md mx-auto flex flex-col items-center gap-2">
+<button class="flex items-center justify-center gap-2 w-full h-14 px-6 rounded-2xl bg-[#1c1917] hover:bg-[#292524] text-[#fbf8f3] text-[17px] leading-[22px] font-bold tracking-[-0.1px] shadow-lg active:scale-[0.98] transition-all cursor-pointer" id="primary-cta" type="button">
+            <span>Continue</span>
+            <span class="material-symbols-outlined text-[20px] text-[#e2b764]">arrow_forward</span>
+          </button>
+<!-- Confirmation Micro-Copy -->
+<p class="h-11 flex items-center justify-center text-[13px] text-[#78716c] font-medium text-center" id="cta-microcopy">Editable anytime in settings</p>
+</div>
+</footer>
+<script>
+    (function () {
+      let currentStep = 1; // Start at Step 1 (Business Stage)
+
+      const step1El = document.getElementById('step-1');
+      const step2El = document.getElementById('step-2');
+      const step3El = document.getElementById('step-3');
+      const step4El = document.getElementById('step-4');
+      const step5El = document.getElementById('step-5');
+      const step6El = document.getElementById('step-6');
+      const step7El = document.getElementById('step-7');
+      const step8El = document.getElementById('step-8');
+      const TOTAL_STEPS = 8;
+
+      const stepIndicator = document.getElementById('step-indicator');
+      const progressBarFill = document.getElementById('progress-bar-fill');
+      const btnBack = document.getElementById('btn-back');
+      const btnClose = document.getElementById('btn-close');
+      const primaryCta = document.getElementById('primary-cta');
+      const ctaMicrocopy = document.getElementById('cta-microcopy');
+
+      function updateStepView() {
+        // Toggle step containers
+        [step1El, step2El, step3El, step4El, step5El, step6El, step7El, step8El].forEach((el, i) => {
+          el.classList.toggle('hidden', currentStep !== i + 1);
+          el.classList.toggle('flex', currentStep === i + 1);
+        });
+
+        // Step 1: brand left, no back. Later steps: back left, brand centred.
+        const headerBrand = document.getElementById('header-brand');
+        btnBack.style.display = currentStep === 1 ? 'none' : '';
+        const headerCenter = document.getElementById('header-center');
+        const headerRight = document.getElementById('header-right');
+        if (currentStep === 1) {
+          // Step 1: brand left, step count right (next to close)
+          document.getElementById('header-left').appendChild(headerBrand);
+          headerRight.insertBefore(stepIndicator, btnClose);
+          stepIndicator.className = 'text-[12px] font-semibold text-[#78716c] tabular-nums whitespace-nowrap';
+        } else {
+          // Steps 2+: back | brand + step count stacked in the centre | close
+          headerCenter.appendChild(headerBrand);
+          headerCenter.appendChild(stepIndicator);
+          stepIndicator.className = 'text-[11px] font-semibold text-[#78716c] tabular-nums whitespace-nowrap leading-none';
+        }
+
+        // Progress bar & label
+        stepIndicator.textContent = `Step ${currentStep} of ${TOTAL_STEPS}`;
+        progressBarFill.style.width = `${(currentStep / TOTAL_STEPS) * 100}%`;
+
+        if (currentStep < TOTAL_STEPS) {
+          primaryCta.innerHTML = `
+            <span>Continue</span>
+            <span class="material-symbols-outlined text-[20px] text-[#e2b764]">arrow_forward</span>
+          `;
+          ctaMicrocopy.textContent = "Can be updated anytime";
+        } else {
+          primaryCta.innerHTML = `
+            <span>Continue</span>
+            <span class="material-symbols-outlined text-[20px] text-[#e2b764]">arrow_forward</span>
+          `;
+          ctaMicrocopy.textContent = "Editable anytime in settings";
+        }
+
+        const toggleWrap = document.getElementById('view-toggle-wrap');
+        toggleWrap.classList.toggle('hidden', currentStep === 1);
+        toggleWrap.classList.toggle('flex', currentStep !== 1);
+        if (typeof applyView === 'function' && currentStep !== 1) applyView(currentStep);
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Final screen (screen-3.html) shown after the last step
+      function showReadyScreen() {
+        if (document.getElementById('readyOverlay')) return;
+        const frame = document.createElement('iframe');
+        frame.id = 'readyOverlay';
+        frame.src = 'screen-3.html';
+        frame.title = 'Your Curated Grow Journey is Ready';
+        frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#faf8f5;transform:translateX(100%);transition:transform .55s cubic-bezier(.16,1,.3,1);';
+        document.body.appendChild(frame);
+        document.documentElement.style.overflow = 'hidden';
+        frame.addEventListener('load', () => {
+          requestAnimationFrame(() => { frame.style.transform = 'translateX(0)'; });
+        });
+      }
+
+      // screen-4 finished -> slide in screen-5.html
+      window.addEventListener('message', (e) => {
+        if (!e.data || e.data.type !== 'screen4-complete') return;
+        if (document.getElementById('screen5Overlay')) return;
+        const prev = document.getElementById('screen4Overlay');
+        const frame = document.createElement('iframe');
+        frame.id = 'screen5Overlay';
+        frame.src = 'screen-5.html';
+        frame.title = 'Daily Growth Secured';
+        frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10001;background:#faf8f5;transform:translateX(100%);transition:transform .55s cubic-bezier(.16,1,.3,1);';
+        document.body.appendChild(frame);
+        frame.addEventListener('load', () => {
+          requestAnimationFrame(() => {
+            frame.style.transform = 'translateX(0)';
+            if (prev) {
+              prev.style.transition = 'transform .55s cubic-bezier(.16,1,.3,1), opacity .55s ease';
+              prev.style.transform = 'translateX(-30%)';
+              prev.style.opacity = '0.4';
+              setTimeout(() => prev.remove(), 600);
+            }
+            // Show screen-5 for exactly 3s, then redirect to screen-6
+            preloadScreen6();
+            setTimeout(showScreen6, 3000);
+          });
+        });
+      });
+
+      // screen-6 is loaded off-screen while screen-5 is showing, so it can slide in on time
+      function preloadScreen6() {
+        if (document.getElementById('screen6Overlay')) return;
+        const frame = document.createElement('iframe');
+        frame.id = 'screen6Overlay';
+        frame.src = 'screen-6.html';
+        frame.title = 'No.1 Grow';
+        frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10002;background:#faf8f5;transform:translateX(100%);transition:transform .55s cubic-bezier(.16,1,.3,1);';
+        document.body.appendChild(frame);
+      }
+
+      function showScreen6() {
+        preloadScreen6();
+        const frame = document.getElementById('screen6Overlay');
+        const prev = document.getElementById('screen5Overlay');
+        frame.style.transform = 'translateX(0)';
+        if (prev) {
+          prev.style.transition = 'transform .55s cubic-bezier(.16,1,.3,1), opacity .55s ease';
+          prev.style.transform = 'translateX(-30%)';
+          prev.style.opacity = '0.4';
+          setTimeout(() => prev.remove(), 600);
+        }
+      }
+
+      // screen-3 "Get Started" -> slide in screen-4.html
+      window.addEventListener('message', (e) => {
+        if (!e.data || e.data.type !== 'screen3-get-started') return;
+        if (document.getElementById('screen4Overlay')) return;
+        const ready = document.getElementById('readyOverlay');
+        const frame = document.createElement('iframe');
+        frame.id = 'screen4Overlay';
+        frame.src = 'screen-4.html';
+        frame.title = 'No.1 Grow';
+        frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10000;background:#faf8f5;transform:translateX(100%);transition:transform .55s cubic-bezier(.16,1,.3,1);';
+        document.body.appendChild(frame);
+        frame.addEventListener('load', () => {
+          requestAnimationFrame(() => {
+            frame.style.transform = 'translateX(0)';
+            if (ready) {
+              ready.style.transition = 'transform .55s cubic-bezier(.16,1,.3,1), opacity .55s ease';
+              ready.style.transform = 'translateX(-30%)';
+              ready.style.opacity = '0.4';
+              setTimeout(() => ready.remove(), 600);
+            }
+          });
+        });
+      });
+
+      // Pill view <-> list view toggle — remembered separately for each step
+      const viewToggle = document.getElementById('view-toggle');
+      let viewByStep = {};
+      try { viewByStep = JSON.parse(localStorage.getItem('grow-choice-view-by-step') || '{}') || {}; } catch (e) { viewByStep = {}; }
+
+      function stepSection(n) { return document.getElementById('step-' + n); }
+
+      function applyView(n) {
+        const list = viewByStep[n] === 'list';
+        const sec = stepSection(n);
+        if (sec) sec.classList.toggle('view-list', list);
+        viewToggle.setAttribute('aria-pressed', list ? 'true' : 'false');
+        document.getElementById('view-toggle-icon').textContent = list ? 'apps' : 'view_agenda';
+        document.getElementById('view-toggle-label').textContent = list ? 'Pill view' : 'List view';
+      }
+
+      // restore saved views for every step up-front
+      Object.keys(viewByStep).forEach((n) => {
+        const sec = stepSection(n);
+        if (sec) sec.classList.toggle('view-list', viewByStep[n] === 'list');
+      });
+
+      viewToggle.addEventListener('click', () => {
+        viewByStep[currentStep] = viewByStep[currentStep] === 'list' ? 'pills' : 'list';
+        applyView(currentStep);
+        try { localStorage.setItem('grow-choice-view-by-step', JSON.stringify(viewByStep)); } catch (e) {}
+      });
+
+      // Step navigation logic
+      btnBack.addEventListener('click', () => {
+        if (currentStep > 1) {
+          currentStep--;
+          updateStepView();
+        } else {
+          history.back();
+        }
+      });
+
+      btnClose.addEventListener('click', () => {
+        history.back();
+      });
+
+      primaryCta.addEventListener('click', () => {
+        if (currentStep < TOTAL_STEPS) {
+          currentStep++;
+          updateStepView();
+        } else {
+          // Completed — slide in screen-3.html ("Your Curated Grow Journey is Ready")
+          showReadyScreen();
+        }
+      });
+
+      // 1. Business Stage Cards Selection (Step 1)
+      const stageCards = document.querySelectorAll('.stage-card');
+      stageCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          stageCards.forEach((c) => {
+            c.removeAttribute('data-selected');
+            c.classList.remove('bg-[#faf5ea]', 'border-2', 'border-[#c59a3f]', 'shadow-[0_4px_20px_rgba(197,154,63,0.12)]');
+            c.classList.add('bg-white', 'border', 'border-[#ede6d8]', 'shadow-[0_4px_20px_rgba(28,25,23,0.03)]');
+            const iconWrap = c.querySelector('.stage-icon-wrap');
+            iconWrap.className = 'stage-icon-wrap flex items-center justify-center w-9 h-9 rounded-xl bg-[#faf5ea] border border-[#f1e5cb] text-[#9a6714] transition-colors';
+            const check = c.querySelector('.stage-check');
+            check.classList.remove('opacity-100', 'scale-100');
+            check.classList.add('opacity-0', 'scale-75');
+            const desc = c.querySelector('span:last-child');
+            desc.className = 'text-[11px] text-[#78716c] mt-0.5 line-clamp-1';
+          });
+
+          card.setAttribute('data-selected', 'true');
+          card.classList.remove('bg-white', 'border', 'border-[#ede6d8]', 'shadow-[0_4px_20px_rgba(28,25,23,0.03)]');
+          card.classList.add('bg-[#faf5ea]', 'border-2', 'border-[#c59a3f]', 'shadow-[0_4px_20px_rgba(197,154,63,0.12)]');
+          const iconWrap = card.querySelector('.stage-icon-wrap');
+          iconWrap.className = 'stage-icon-wrap flex items-center justify-center w-9 h-9 rounded-xl bg-[#1c1917] text-[#fef3c7] transition-colors shadow-xs';
+          const check = card.querySelector('.stage-check');
+          check.classList.remove('opacity-0', 'scale-75');
+          check.classList.add('opacity-100', 'scale-100');
+          const desc = card.querySelector('span:last-child');
+          desc.className = 'text-[11px] text-[#9a6714] font-medium mt-0.5 line-clamp-1';
+        });
+      });
+
+      // 2. Business Type Multi-Select Pills (Step 2)
+      const CHIP_OFF = 'sector-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95';
+      const CHIP_ON = 'sector-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95';
+      document.querySelectorAll('.sector-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const on = chip.getAttribute('data-selected') !== 'true';
+          if (on) chip.setAttribute('data-selected', 'true');
+          else chip.removeAttribute('data-selected');
+          chip.setAttribute('aria-checked', on ? 'true' : 'false');
+          chip.className = on ? CHIP_ON : CHIP_OFF;
+        });
+      });
+
+      // 3. Team Size Single-Select Pills (Step 3)
+      const TEAM_OFF = 'team-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95';
+      const TEAM_ON = 'team-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95';
+      const teamChips = document.querySelectorAll('.team-chip');
+      teamChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          teamChips.forEach((c) => {
+            c.removeAttribute('data-selected');
+            c.setAttribute('aria-checked', 'false');
+            c.className = TEAM_OFF;
+          });
+          chip.setAttribute('data-selected', 'true');
+          chip.setAttribute('aria-checked', 'true');
+          chip.className = TEAM_ON;
+        });
+      });
+
+      // 4. Biggest Challenges Multi-Select Pills (Step 4)
+      const CHALLENGE_OFF = 'challenge-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95';
+      const CHALLENGE_ON = 'challenge-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95';
+      document.querySelectorAll('.challenge-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const on = chip.getAttribute('data-selected') !== 'true';
+          if (on) chip.setAttribute('data-selected', 'true');
+          else chip.removeAttribute('data-selected');
+          chip.setAttribute('aria-checked', on ? 'true' : 'false');
+          chip.className = on ? CHALLENGE_ON : CHALLENGE_OFF;
+        });
+      });
+
+      // 5. 3-Month Goal Multi-Select Pills (Step 5)
+      const GOAL_OFF = 'goal-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95';
+      const GOAL_ON = 'goal-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95';
+      document.querySelectorAll('.goal-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const on = chip.getAttribute('data-selected') !== 'true';
+          if (on) chip.setAttribute('data-selected', 'true');
+          else chip.removeAttribute('data-selected');
+          chip.setAttribute('aria-checked', on ? 'true' : 'false');
+          chip.className = on ? GOAL_ON : GOAL_OFF;
+        });
+      });
+
+      // 6. Learning Topics Multi-Select Pills (Step 6)
+      const LEARN_OFF = 'learn-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95';
+      const LEARN_ON = 'learn-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95';
+      document.querySelectorAll('.learn-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const on = chip.getAttribute('data-selected') !== 'true';
+          if (on) chip.setAttribute('data-selected', 'true');
+          else chip.removeAttribute('data-selected');
+          chip.setAttribute('aria-checked', on ? 'true' : 'false');
+          chip.className = on ? LEARN_ON : LEARN_OFF;
+        });
+      });
+
+      // 7. Content Language Single-Select Pills (Step 7)
+      const LANG_OFF = 'lang-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95';
+      const LANG_ON = 'lang-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95';
+      const langChips = document.querySelectorAll('.lang-chip');
+      langChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          langChips.forEach((c) => {
+            c.removeAttribute('data-selected');
+            c.setAttribute('aria-checked', 'false');
+            c.className = LANG_OFF;
+          });
+          chip.setAttribute('data-selected', 'true');
+          chip.setAttribute('aria-checked', 'true');
+          chip.className = LANG_ON;
+        });
+      });
+
+      // 8. Daily Reminder Time Single-Select Pills (Step 8)
+      const REMIND_OFF = 'remind-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs transition-all active:scale-95';
+      const REMIND_ON = 'remind-chip px-4 py-2.5 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95';
+      const remindChips = document.querySelectorAll('.remind-chip');
+      remindChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          remindChips.forEach((c) => {
+            c.removeAttribute('data-selected');
+            c.setAttribute('aria-checked', 'false');
+            c.className = REMIND_OFF;
+          });
+          chip.setAttribute('data-selected', 'true');
+          chip.setAttribute('aria-checked', 'true');
+          chip.className = REMIND_ON;
+        });
+      });
+
+      // (Hidden) Top Focus Areas Multi-Select — section is out of the flow
+      const focusChips = document.querySelectorAll('.focus-chip');
+      const focusCounter = document.getElementById('focus-counter');
+
+      function updateFocusCounter() {
+        const selectedCount = document.querySelectorAll('.focus-chip[data-selected="true"]').length;
+        focusCounter.textContent = `${selectedCount} / 3 selected`;
+      }
+
+      focusChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const isSelected = chip.getAttribute('data-selected') === 'true';
+          const selectedChips = document.querySelectorAll('.focus-chip[data-selected="true"]');
+          const iconType = chip.getAttribute('data-icon') || 'check';
+
+          if (isSelected) {
+            chip.removeAttribute('data-selected');
+            chip.className = 'focus-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-[#ede6d8] text-[#44403c] shadow-xs hover:border-[#d6c7ae] transition-all active:scale-95';
+            
+            // Remove the check icon, keep micro-icon with gold accent
+            const checkIcon = chip.querySelector('.focus-check-icon');
+            if (checkIcon) checkIcon.remove();
+            
+            const categoryIcon = chip.querySelector('.focus-cat-icon');
+            if (categoryIcon) {
+              categoryIcon.className = 'focus-cat-icon material-symbols-outlined text-[15px] text-[#9a6714] leading-none';
+            }
+          } else {
+            if (selectedChips.length >= 3) {
+              focusCounter.classList.add('bg-[#ffdad6]', 'text-[#93000a]', 'border-[#ffb4ab]');
+              setTimeout(() => {
+                focusCounter.classList.remove('bg-[#ffdad6]', 'text-[#93000a]', 'border-[#ffb4ab]');
+              }, 500);
+              return;
+            }
+
+            chip.setAttribute('data-selected', 'true');
+            chip.className = 'focus-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1c1917] text-[#fbf8f3] border border-[#1c1917] shadow-xs transition-all active:scale-95';
+
+            // Insert check icon if not present
+            if (!chip.querySelector('.focus-check-icon')) {
+              const checkIcon = document.createElement('span');
+              checkIcon.className = 'focus-check-icon material-symbols-outlined text-[15px] text-[#e2b764] leading-none';
+              checkIcon.textContent = 'check';
+              chip.prepend(checkIcon);
+            }
+            
+            const categoryIcon = chip.querySelector('.focus-cat-icon');
+            if (categoryIcon) {
+              categoryIcon.className = 'focus-cat-icon material-symbols-outlined text-[15px] text-[#d6d3d1] leading-none';
+            }
+          }
+          updateFocusCounter();
+        });
+
+        // Initialize helper classnames for existing items
+        const check = chip.querySelector('.text-\\[\\#e2b764\\]');
+        if (check) check.classList.add('focus-check-icon');
+        const cat = chip.querySelector('.material-symbols-outlined:not(.focus-check-icon)');
+        if (cat) cat.classList.add('focus-cat-icon');
+      });
+
+      // Initialize initial view
+      updateStepView();
+    })();
+  </script>
+
+
+</body></html>

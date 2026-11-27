@@ -1,0 +1,546 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<meta content="mobile_stack" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    @layer base {
+      html, body {
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+    body {
+      min-height: max(884px, 100dvh);
+    }
+    .font-serif-luxury {
+      font-family: 'Cinzel', serif;
+    }
+  </style>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "luxury-ivory": "#FAF8F5",
+            "luxury-champagne": "#F3EFE6",
+            "luxury-gold": "#C59B27",
+            "luxury-gold-light": "#E9C46A",
+            "luxury-gold-subtle": "#F9F4E8",
+            "luxury-dark": "#1A1917",
+            "luxury-muted": "#68645E",
+            "luxury-border": "#EBE5D8",
+            "primary": "#0F4C44",
+            "primary-container": "#008378",
+            "background": "#faf8f5"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          },
+          boxShadow: {
+            'luxury-card': '0 20px 45px -12px rgba(45, 38, 26, 0.08), 0 4px 16px -4px rgba(45, 38, 26, 0.04)',
+            'luxury-dock': '0 12px 32px -8px rgba(32, 28, 22, 0.12), 0 2px 8px rgba(0,0,0,0.03)',
+            'gold-glow': '0 0 12px rgba(197, 155, 39, 0.3)'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#FAF8F5] text-luxury-dark font-sans flex flex-col antialiased selection:bg-luxury-gold/20">
+<!-- Header (commented out)
+<header class="fixed top-0 inset-x-0 z-50 bg-[#FAF8F5]/85 backdrop-blur-xl border-b border-luxury-border/60 pt-safe">
+<div class="h-14 px-4 flex items-center justify-between">
+<div class="flex items-center gap-2 min-w-0">
+<button aria-label="Back" class="w-10 h-10 -ml-1.5 flex items-center justify-center rounded-full text-luxury-dark hover:bg-luxury-champagne/80 transition-colors" onclick="history.back()">
+<span class="material-symbols-outlined text-[20px]">arrow_back_ios_new</span>
+</button>
+<div class="flex flex-col">
+<span class="text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-semibold">ARJUN's</span>
+<h1 class="text-[15px] font-semibold tracking-tight text-luxury-dark truncate">Daily steps to GROW</h1>
+</div>
+</div>
+<div class="flex items-center gap-2">
+
+</div>
+</div>
+</header>
+-->
+<!-- Main Content Deck Container -->
+<main class="flex flex-col relative w-full px-4 pt-safe pb-safe min-h-screen">
+<div class="flex flex-col w-full max-w-md mx-auto gap-4 pb-[148px] pt-2">
+<!-- Top Status & Progress Bar -->
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="w-2 h-2 rounded-full bg-luxury-gold animate-pulse"></span>
+<h2 class="text-[16px] font-semibold tracking-tight text-luxury-dark">Today's Learning</h2>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F5EEDD] border border-luxury-gold/30 text-luxury-dark text-[11px] font-medium tracking-wide">
+<span class="material-symbols-outlined text-[13px] text-luxury-gold" style="font-variation-settings: 'FILL' 1;">timer</span>
+              10 Mins
+            </span>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="text-[12px] font-semibold tracking-wider text-luxury-dark px-2.5 py-0.5 rounded-full bg-white border border-luxury-border shadow-sm" id="slide-counter">1/6</span>
+<button aria-label="Close" class="w-8 h-8 rounded-full bg-white border border-luxury-border text-luxury-muted flex items-center justify-center hover:text-luxury-dark transition-colors" onclick="history.back()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- 10-Segment Progress Indicator with Gold Glow -->
+<div class="grid grid-cols-6 gap-1.5 w-full py-0.5" id="progress-segments">
+<div class="h-1.5 rounded-full shadow-sm transition-all duration-300 shadow-gold-glow bg-luxury-gold"></div>
+<div class="h-1.5 rounded-full bg-luxury-border/80 transition-all duration-300"></div>
+<div class="h-1.5 rounded-full bg-luxury-border/80 transition-all duration-300"></div>
+<div class="h-1.5 rounded-full bg-luxury-border/80 transition-all duration-300"></div>
+<div class="h-1.5 rounded-full bg-luxury-border/80 transition-all duration-300"></div>
+<div class="h-1.5 rounded-full bg-luxury-border/80 transition-all duration-300"></div>
+</div>
+</div>
+<!-- Slide Deck Container -->
+<div class="relative w-full" id="deck-container">
+<!-- Slide 1: LEARNING COURSE -->
+<div class="slide-card bg-white rounded-3xl p-5 border border-luxury-border/80 shadow-luxury-card flex flex-col gap-4" data-index="0">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5E8] border border-luxury-gold/30 text-luxury-gold font-semibold text-[10.5px] uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+              Learning Course
+            </span>
+<span class="text-[12px] text-luxury-muted font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">videocam</span> 2 min video
+            </span>
+</div>
+<!-- Video Player Frame with Vignette & Luxury Glass Meta -->
+<div class="relative w-full h-48 rounded-2xl overflow-hidden bg-luxury-champagne border border-luxury-border shadow-inner group">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="A warm, sunlit modern executive studio in Kochi where a confident Indian business strategist in smart-casual attire is speaking into a sleek podcast microphone, soft teal and warm amber ambient lighting, shallow depth of field, editorial corporate photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqZNGv7g19-09e_6GCuktAVAbg8tmLBUjyCgH4peuI2L_I_pg2cNyL1NszrwMTU8eker_3ELP677eU4Tpu7biPr54bwhyngXnDd5ckDkFV3TmZswxtJtEpY5COB0NpVx3tGbEAsEG5jpemfcFYORAV3WswVH9oPRnf0KKoJS8IwoUKCmsE3ucGBmCiFf3MJl5MvRh6sAf-Ly7_QoLc41kt8AKtUEM_gfpKZLvASMA">
+<div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10"></div>
+<!-- Play Button with Gold Rim -->
+<div class="absolute inset-0 flex items-center justify-center">
+<button aria-label="Play Video" class="w-14 h-14 rounded-full bg-white/95 backdrop-blur-md text-luxury-dark border-2 border-luxury-gold/60 shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 group-hover:border-luxury-gold" onclick="togglePlayLesson(this)">
+<span class="material-symbols-outlined text-[30px] ml-0.5 text-luxury-dark" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+<!-- Glass Pill Badges -->
+<div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white">
+<span class="text-[11px] font-semibold bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/15 tracking-wider">02:14</span>
+<span class="text-[10px] font-bold tracking-widest uppercase bg-luxury-gold text-luxury-dark px-2.5 py-1 rounded-full shadow-md hidden" id="lesson-status">Playing Stream</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 pt-1">
+<h3 class="text-[19px] font-bold leading-snug tracking-tight text-luxury-dark">Small changes make big differences</h3>
+<p class="text-[13.5px] leading-relaxed text-luxury-muted">Discover how 1% daily operational tweaks compound into 37x annual growth for Kerala SMEs.</p>
+</div>
+<!-- Minimalist Ivory Mentor Profile Strip with Gold Rim -->
+<div class="flex items-center justify-between p-3 rounded-2xl bg-luxury-champagne/60 border border-luxury-border/90 mt-1">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative p-0.5 rounded-full bg-gradient-to-tr from-luxury-gold to-luxury-gold-light shadow-sm shrink-0">
+<img class="w-10 h-10 rounded-full object-cover border border-white" data-alt="Professional headshot portrait of Madhu Bhaskaran, a seasoned Indian male business strategist in his late 40s with glasses and a warm smile, wearing a crisp linen blazer, soft neutral studio background, natural lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4wpMw6Ca0VrMM6Un8yBzr1UQkQl-MLgXvFCKEY6ye1gpKaYbhHWSYr8S0vnaTJ9wB_nKXuOfEkOhttJji_hhH9gBHDlEuV-k0KJIHynO2SdeU4-Vcl3EOymbR1C3JZVZAIwkG97W5pP37A7w_Y4x8Aud1XJAat3M6eo-3ibYaqK8ukUyx71lA4cnwB1rQTW60N3DV6ehNsLvHhyQ5yA7jQFUDUULFMq_74rxmJzE">
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-[13.5px] font-semibold text-luxury-dark truncate">Madhu Bhaskaran</span>
+<span class="text-[11px] text-luxury-muted truncate">Keynote Speaker &amp; Business Strategist</span>
+</div>
+</div>
+<button class="text-[11.5px] font-semibold text-luxury-dark px-3.5 py-1.5 rounded-full bg-white border border-luxury-border hover:border-luxury-gold transition-colors shrink-0 shadow-sm">
+              View Mentor
+            </button>
+</div>
+</div>
+<!-- Slide 2: GROWTH TIP -->
+<div class="slide-card hidden bg-white rounded-3xl p-5 border border-luxury-border/80 shadow-luxury-card flex flex-col gap-4" data-index="1">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5E8] border border-luxury-gold/30 text-luxury-gold font-semibold text-[10.5px] uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+              Growth
+            </span>
+<span class="text-[12px] text-luxury-muted font-medium">2 min read</span>
+</div>
+<div class="relative w-full h-48 rounded-2xl overflow-hidden bg-luxury-champagne border border-luxury-border">
+<img class="w-full h-full object-cover" alt="Small team collaborating around laptops in a bright modern office" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&amp;fit=crop&amp;w=900&amp;q=80" loading="lazy"/>
+</div>
+<div class="flex flex-col gap-1.5 pt-1">
+<h3 class="text-[19px] font-bold leading-snug tracking-tight text-luxury-dark">Optimize your social media profiles</h3>
+<p class="text-[13.5px] leading-relaxed text-luxury-muted line-clamp-4" id="growth-tip-text">Make sure your social media profiles are complete and clear. Use a professional photo, a catchy bio, and links to your website. Regularly update with fresh posts, customer stories and offers so new visitors trust your business at first glance.</p>
+<button type="button" class="self-start text-[13px] font-semibold text-luxury-gold hover:text-luxury-dark transition-colors" id="growth-tip-more" aria-expanded="false" aria-controls="growth-tip-text">More</button>
+</div>
+</div>
+<!-- Slide 3: WHAT'S HAPPENING (news, styled like Slide 5 Trending News) -->
+<div class="slide-card hidden bg-white rounded-3xl p-5 border border-luxury-border/80 shadow-luxury-card flex flex-col gap-4" data-index="2">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5E8] border border-luxury-gold/30 text-luxury-gold font-semibold text-[10.5px] uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">newspaper</span>
+              What&rsquo;s Happening
+            </span>
+<span class="text-[12px] text-luxury-muted font-medium">Business News</span>
+</div>
+<div class="relative w-full h-48 rounded-2xl overflow-hidden bg-luxury-champagne border border-luxury-border">
+<img class="w-full h-full object-cover object-[center_75%] scale-[1.08]" alt="Business conference stage" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD000raHpjxIKpbX97cVxjGBIkDoGboPiUM7AW3wdJWBNQ81bPiYVhFjrn2Qf3PVv1naMaAOCgOZ2zQd7PDU2wg7sY79Yib4xiWkriYmMtIGqL0N3-cd74mCCRBXRmNI_RYbcuEdnCy0VAEB-DG6RemE6u3RDxrn8Jb7voAjYw7DFEQr_zpnj2A5yVrQoJaWDKt6IpGBZwCgEiiQC-LFDTW0BlPebqYFLNprkxDwZw" loading="lazy"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<h3 class="text-[18px] font-bold tracking-tight text-luxury-dark">Flipkart CEO Krishnamurthy to exit after 11 yrs at the helm</h3>
+<p class="text-[13px] leading-relaxed text-luxury-muted">The company, in a statement issued on Wednesday, said it would announce a successor in the coming weeks.</p>
+</div>
+</div>
+<!-- Slide 4: MEMBER CONNECT -->
+<div class="slide-card hidden bg-white rounded-3xl p-5 border border-luxury-border/80 shadow-luxury-card flex flex-col gap-4" data-index="3">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5E8] border border-luxury-gold/30 text-luxury-gold font-semibold text-[10.5px] uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">group_add</span>
+              Member Connect
+            </span>
+<span class="text-[12px] text-luxury-muted font-medium">Kochi Chapter</span>
+</div>
+<div class="flex flex-col items-center text-center gap-3 py-2">
+<div class="relative p-1 rounded-full bg-gradient-to-tr from-luxury-gold via-luxury-gold-light to-white shadow-md">
+<img class="w-20 h-20 rounded-full object-cover border-2 border-white" data-alt="Confident South Indian male entrepreneur Rupesh B in his late 30s wearing a crisp white shirt and navy blazer, warm approachable smile, modern architectural office background, natural daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3v5F5yh2XN7BuBMs0rlkz5Sy30s7XMLgDlKeedK6MvVXk7zqOH6RfTbt924XMHTLaecFGtbubnTH7HwV_2a29qOZsOwB_BKZOdtdrwjs7ZBujqHDh6nZt5COtLi3kwYzG-ciycWkI7L-0y4AZhesCZwUYT9h2TsxLH1aBV4wScDRyB2JmjT8wRDGnBCkqESauhwrfJrs6v0jqMzmk2pCpY8U-B4vYso6W68B-8mw">
+<span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-luxury-dark text-luxury-gold-light border-2 border-white flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<h3 class="text-[18px] font-bold text-luxury-dark">Rupesh B</h3>
+<span class="text-[13px] text-luxury-muted">Managing Director, Forge Constructions</span>
+</div>
+<div class="px-3.5 py-1.5 rounded-full bg-luxury-champagne/70 border border-luxury-border text-[12px] text-luxury-dark">
+              You both attended <strong>Power Talk</strong> • <strong>6 mutual connections</strong>
+</div>
+</div>
+<button class="w-full py-3.5 rounded-2xl bg-luxury-dark text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] border border-luxury-dark hover:bg-black" onclick="toggleConnect(this)">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>Connect with Rupesh</span>
+</button>
+</div>
+<!-- Slide 5: DAILY CHALLENGE (styled like Slide 8 Product Discovery) -->
+<div class="slide-card hidden bg-white rounded-3xl p-5 border border-luxury-border/80 shadow-luxury-card flex flex-col gap-4" data-index="4">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5E8] border border-luxury-gold/30 text-luxury-gold font-semibold text-[10.5px] uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">campaign</span>
+              Marketing
+            </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#fef3c7] border border-[#ecdcb9] text-luxury-dark font-bold text-[11px] tracking-wide">
+<span class="material-symbols-outlined text-[13px] text-luxury-gold" style="font-variation-settings: 'FILL' 1;">stars</span>
+              +10 points
+            </span>
+</div>
+<div class="w-full h-40 rounded-2xl overflow-hidden bg-luxury-champagne border border-luxury-border">
+<img class="w-full h-full object-cover" alt="Small team collaborating around laptops in a bright modern office" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&amp;fit=crop&amp;w=900&amp;q=80" loading="lazy"/>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="text-[17px] font-bold tracking-tight text-luxury-dark">Ask for one review</h3>
+<p class="text-[13px] text-luxury-muted leading-relaxed">Message a happy customer and request a short Google/online review.</p>
+</div>
+<button type="button" class="w-full py-3.5 rounded-2xl bg-luxury-dark text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 shadow-md hover:bg-black transition-colors" id="challenge-btn">
+<span class="material-symbols-outlined text-[18px]">flag</span>
+            Finish Challenge
+          </button>
+</div>
+<!-- Slide 6: QUICK POLL (styled like the Actionable Tip card) -->
+<div class="slide-card hidden bg-white rounded-3xl p-5 border border-luxury-border/80 shadow-luxury-card flex flex-col gap-4" data-index="5">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5E8] border border-luxury-gold/30 text-luxury-gold font-semibold text-[10.5px] uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">groups</span>
+              Customers
+            </span>
+<span class="text-[12px] text-luxury-muted font-medium">Quick Poll</span>
+</div>
+<div class="p-4 rounded-2xl bg-luxury-champagne/70 border border-luxury-border flex flex-col gap-2">
+<h3 class="text-[17px] font-bold tracking-tight text-luxury-dark">How do you mainly find new customers?</h3>
+</div>
+<div class="flex flex-col gap-2 pt-1">
+<span class="text-[11.5px] uppercase font-semibold tracking-wider text-luxury-muted">Choose one:</span>
+<div class="grid grid-cols-1 gap-2.5" role="radiogroup" aria-label="How do you mainly find new customers?">
+<button type="button" role="radio" aria-checked="false" class="poll-btn w-full p-3.5 rounded-2xl bg-white border border-luxury-border text-luxury-dark text-[13px] font-semibold flex items-center gap-2.5 transition-all shadow-xs hover:border-luxury-gold text-left" onclick="selectPollOption(this)">
+<span class="poll-icon material-symbols-outlined text-[20px] text-luxury-muted" style="font-variation-settings: 'FILL' 0;">radio_button_unchecked</span>
+                  Referrals / word of mouth
+                </button>
+<button type="button" role="radio" aria-checked="false" class="poll-btn w-full p-3.5 rounded-2xl bg-white border border-luxury-border text-luxury-dark text-[13px] font-semibold flex items-center gap-2.5 transition-all shadow-xs hover:border-luxury-gold text-left" onclick="selectPollOption(this)">
+<span class="poll-icon material-symbols-outlined text-[20px] text-luxury-muted" style="font-variation-settings: 'FILL' 0;">radio_button_unchecked</span>
+                  Social media
+                </button>
+<button type="button" role="radio" aria-checked="false" class="poll-btn w-full p-3.5 rounded-2xl bg-white border border-luxury-border text-luxury-dark text-[13px] font-semibold flex items-center gap-2.5 transition-all shadow-xs hover:border-luxury-gold text-left" onclick="selectPollOption(this)">
+<span class="poll-icon material-symbols-outlined text-[20px] text-luxury-muted" style="font-variation-settings: 'FILL' 0;">radio_button_unchecked</span>
+                  Walk-ins / local
+                </button>
+<button type="button" role="radio" aria-checked="true" class="poll-btn w-full p-3.5 rounded-2xl bg-[#FAF5E8] border border-luxury-gold text-luxury-dark text-[13px] font-semibold flex items-center gap-2.5 transition-all shadow-xs text-left" onclick="selectPollOption(this)">
+<span class="poll-icon material-symbols-outlined text-[20px] text-luxury-gold" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                  Online ads
+                </button>
+</div>
+</div>
+</div>
+<!-- Slide 7: GOVT SCHEME / OPPORTUNITY -->
+<div class="slide-card-off hidden bg-white rounded-3xl p-5 border border-luxury-border/80 shadow-luxury-card flex flex-col gap-4" data-index="6" aria-hidden="true">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5E8] border border-luxury-gold/30 text-luxury-gold font-semibold text-[10.5px] uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+              Govt Scheme
+            </span>
+<span class="text-[12px] text-luxury-muted font-medium">Kerala MSMEs</span>
+</div>
+<div class="p-4 rounded-2xl bg-gradient-to-br from-luxury-champagne/80 to-[#F5EEDD]/90 border border-luxury-gold/30 flex flex-col gap-1.5">
+<span class="text-[10px] font-bold uppercase tracking-wider text-luxury-gold">Collateral-Free Credit</span>
+<h3 class="text-[17px] font-bold tracking-tight text-luxury-dark">PM Vishwakarma &amp; MSME Credit Guarantee Scheme</h3>
+<div class="flex items-baseline gap-2 pt-1">
+<span class="text-[22px] font-bold tracking-tight text-luxury-dark">Up to ₹2 Cr</span>
+<span class="text-[12px] text-luxury-muted">subsidised working capital</span>
+</div>
+</div>
+<p class="text-[13px] text-luxury-muted leading-relaxed">Eligible manufacturing &amp; service MSMEs in Kerala can avail 85% credit guarantee coverage with reduced interest rates.</p>
+<button class="w-full py-3.5 rounded-2xl bg-luxury-dark text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 shadow-md hover:bg-black transition-colors">
+<span class="material-symbols-outlined text-[18px]">fact_check</span>
+            Check Eligibility
+          </button>
+</div>
+<!-- Slide 8: BUSINESS / PRODUCT DISCOVERY -->
+<div class="slide-card-off hidden bg-white rounded-3xl p-5 border border-luxury-border/80 shadow-luxury-card flex flex-col gap-4" data-index="7" aria-hidden="true">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5E8] border border-luxury-gold/30 text-luxury-gold font-semibold text-[10.5px] uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">precision_manufacturing</span>
+              Product Discovery
+            </span>
+<span class="text-[12px] text-luxury-muted font-medium">B2B Tech</span>
+</div>
+<div class="w-full h-40 rounded-2xl overflow-hidden bg-luxury-champagne border border-luxury-border">
+<img class="w-full h-full object-cover" data-alt="Sleek industrial IoT telemetry hardware device AURA X12 mounted in a clean modern automated factory floor with subtle teal LED status indicators, crisp studio product photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKue-MCjrRq91yw5imNzaWP07mKX7tHajLYmkuLu9_i0nixQ2sOFWXOVKyEwtfxdQZkATU_d6YXj9tvUIb6PfwnEE9VYEjysArcuHokkmriFVyrXaoIuSKUKAYqhWFQ5FS5j09LnET0JJLhwC4QCWgQq7n3fBnT8MEVjuymdZgLArx6rUTE2l33Au_00yi88DDu_6Se27MCHHaCaNPkXXPIfhZHXnK0Te7D_QXgGM">
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="text-[17px] font-bold tracking-tight text-luxury-dark">WUDI Datatech — AURA X12 Telemetry Suite</h3>
+<p class="text-[13px] text-luxury-muted leading-relaxed">Recommended for your manufacturing workflow. Real-time machine uptime &amp; energy analytics.</p>
+</div>
+<button class="w-full py-3.5 rounded-2xl bg-luxury-dark text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 shadow-md hover:bg-black transition-colors">
+<span class="material-symbols-outlined text-[18px]">explore</span>
+            Explore Product
+          </button>
+</div>
+<!-- Slide 9: EVENT INVITE -->
+<div class="slide-card-off hidden bg-white rounded-3xl p-5 border border-luxury-border/80 shadow-luxury-card flex flex-col gap-4" data-index="8" aria-hidden="true">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5E8] border border-luxury-gold/30 text-luxury-gold font-semibold text-[10.5px] uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">event</span>
+              Event Invite
+            </span>
+<span class="px-2.5 py-0.5 rounded-full bg-luxury-champagne border border-luxury-border text-luxury-dark text-[11px] font-semibold">Free for Gold</span>
+</div>
+<div class="w-full h-40 rounded-2xl overflow-hidden relative bg-luxury-champagne border border-luxury-border">
+<img class="w-full h-full object-cover" data-alt="Vibrant business conference stage in Calicut Kerala with warm amber and deep teal spotlights, engaged audience of entrepreneurs networking, modern auditorium." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD000raHpjxIKpbX97cVxjGBIkDoGboPiUM7AW3wdJWBNQ81bPiYVhFjrn2Qf3PVv1naMaAOCgOZ2zQd7PDU2wg7sY79Yib4xiWkriYmMtIGqL0N3-cd74mCCRBXRmNI_RYbcuEdnCy0VAEB-DG6RemE6u3RDxrn8Jb7voAjYw7DFEQr_zpnj2A5yVrQoJaWDKt6IpGBZwCgEiiQC-LFDTW0BlPebqYFLNprkxDwZw">
+<div class="absolute bottom-2.5 left-2.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-white text-[11px] font-semibold border border-white/10">
+              42 Founders Attending
+            </div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h3 class="text-[17px] font-bold tracking-tight text-luxury-dark">Power Talk: Calicut Edition — Scaling Beyond ₹10 Cr</h3>
+<div class="flex items-center gap-2 text-luxury-muted text-[12.5px]">
+<span class="material-symbols-outlined text-[16px] text-luxury-gold">calendar_today</span>
+<span>Sat, 24 May • 5:00 PM • Taj Gateway, Calicut</span>
+</div>
+</div>
+<button class="w-full py-3.5 rounded-2xl bg-luxury-dark text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 shadow-md transition-all hover:bg-black" onclick="reserveSeat(this)">
+<span class="material-symbols-outlined text-[18px]">confirmation_number</span>
+<span>Reserve Seat</span>
+</button>
+</div>
+<!-- Slide 10: EXPERT CONSULTANT -->
+<div class="slide-card-off hidden bg-white rounded-3xl p-5 border border-luxury-border/80 shadow-luxury-card flex flex-col gap-4" data-index="9" aria-hidden="true">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF5E8] border border-luxury-gold/30 text-luxury-gold font-semibold text-[10.5px] uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">support_agent</span>
+              Expert Consultant
+            </span>
+<span class="text-[12px] text-luxury-muted font-medium">1-on-1 Advisory</span>
+</div>
+<div class="flex items-center gap-4 p-3.5 rounded-2xl bg-luxury-champagne/60 border border-luxury-border">
+<div class="p-0.5 rounded-full bg-gradient-to-tr from-luxury-gold to-luxury-gold-light shadow-sm shrink-0">
+<img class="w-16 h-16 rounded-full object-cover border-2 border-white" data-alt="Professional portrait of CA Lakshmi Menon, an accomplished Indian female chartered accountant in her early 40s wearing a crisp teal silk saree and glasses, warm confident expression, modern office." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6-IyB4nERUR_4-qqlxqlh1DvOQJVC9gJQYnuo1XeZUb1s9zGrIDOWHaJ9jizttSCCQuAuVLpJks6KQLBUD-ron2JylrgW9hmJsseNZkU_6lpqjMp4qrLRI-b7eZi_qO4dNF61MMniAH3VMSMh3otkLTOg-_jYb_RbFqZBGOs4P_WIdwylQP7MrsDe-kdMEzQeBAmitDL3zBipBvQlYNEpapi5k73x_N2G-rzuPxg">
+</div>
+<div class="flex flex-col gap-0.5 min-w-0">
+<h3 class="text-[16px] font-bold text-luxury-dark truncate">CA Lakshmi Menon</h3>
+<span class="text-[12.5px] text-luxury-gold font-semibold truncate">Fractional CFO &amp; Tax Strategist</span>
+<span class="text-[11px] text-luxury-muted truncate">14+ yrs • 120+ SMEs advised</span>
+</div>
+</div>
+<p class="text-[13px] text-luxury-muted leading-relaxed">Book a 1-on-1 session to optimise Q3 cashflow, GST input credits, and working capital efficiency.</p>
+<button class="w-full py-3.5 rounded-2xl bg-luxury-dark text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 shadow-md hover:bg-black transition-colors">
+<span class="material-symbols-outlined text-[18px]">calendar_add_on</span>
+            Book Consultation
+          </button>
+</div>
+</div>
+<!-- Caption under the dock (same slot as screen-1 "Will do this later") -->
+<p class="fixed bottom-6 inset-x-5 max-w-[408px] mx-auto z-40 h-11 flex items-center justify-center text-[14px] leading-[18px] font-semibold text-[#78716c] pointer-events-none">Your daily growth steps</p>
+<!-- Tactile Pill-Shaped Navigation Dock -->
+<div class="fixed bottom-[76px] inset-x-5 max-w-[408px] mx-auto z-40">
+<div class="h-14 bg-white/95 backdrop-blur-xl border border-luxury-border px-2 rounded-full shadow-luxury-dock flex items-center justify-between">
+<button aria-label="Previous Slide" class="w-10 h-10 rounded-full bg-luxury-champagne/80 text-luxury-dark flex items-center justify-center transition-all active:scale-90 disabled:opacity-30 disabled:pointer-events-none hover:bg-luxury-champagne border border-luxury-border/60" disabled="" id="prev-btn" onclick="changeSlide(-1)">
+<span class="material-symbols-outlined text-[22px]">chevron_left</span>
+</button>
+<div class="flex flex-col items-center">
+<span class="text-[13px] font-bold tracking-tight text-luxury-dark" id="nav-label">Step 1 of 6</span>
+<span class="text-[10px] tracking-wider uppercase text-luxury-gold font-semibold">Tap arrow for next</span>
+</div>
+<button aria-label="Next Slide" class="w-10 h-10 rounded-full bg-luxury-dark text-white flex items-center justify-center transition-all active:scale-90 shadow-md hover:bg-black border border-luxury-dark" id="next-btn" onclick="changeSlide(1)"><span class="material-symbols-outlined text-[22px]">chevron_right</span></button>
+</div>
+</div>
+</div>
+</main>
+<script>
+    let currentSlide = 0;
+    const totalSlides = 6;
+    const slides = document.querySelectorAll('.slide-card');
+    const segments = document.querySelectorAll('#progress-segments > div');
+    const counterEl = document.getElementById('slide-counter');
+    const navLabelEl = document.getElementById('nav-label');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    function updateDeck() {
+      slides.forEach((slide, idx) => {
+        if (idx === currentSlide) {
+          slide.classList.remove('hidden');
+        } else {
+          slide.classList.add('hidden');
+        }
+      });
+
+      segments.forEach((seg, idx) => {
+        if (idx <= currentSlide) {
+          seg.classList.remove('bg-luxury-border/80');
+          seg.classList.add('bg-luxury-dark');
+          if (idx === currentSlide) {
+            seg.classList.add('shadow-gold-glow', 'bg-luxury-gold');
+            seg.classList.remove('bg-luxury-dark');
+          } else {
+            seg.classList.remove('shadow-gold-glow', 'bg-luxury-gold');
+          }
+        } else {
+          seg.classList.remove('bg-luxury-dark', 'bg-luxury-gold', 'shadow-gold-glow');
+          seg.classList.add('bg-luxury-border/80');
+        }
+      });
+
+      counterEl.textContent = `${currentSlide + 1}/${totalSlides}`;
+      navLabelEl.textContent = `Step ${currentSlide + 1} of ${totalSlides}`;
+
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.innerHTML = '<span class="material-symbols-outlined text-[22px]">chevron_right</span>';
+    }
+
+    function changeSlide(dir) {
+      const next = currentSlide + dir;
+      if (next >= 0 && next < totalSlides) {
+        currentSlide = next;
+        updateDeck();
+      } else if (next >= totalSlides) {
+        // Finished the deck -> screen-5.html
+        if (window.parent !== window) {
+          window.parent.postMessage({ type: 'screen4-complete' }, '*');
+        } else {
+          window.location.href = 'screen-5.html';
+        }
+      }
+    }
+
+    function togglePlayLesson(btn) {
+      const icon = btn.querySelector('.material-symbols-outlined');
+      const status = document.getElementById('lesson-status');
+      if (icon.textContent.trim() === 'play_arrow') {
+        icon.textContent = 'pause';
+        status.classList.remove('hidden');
+      } else {
+        icon.textContent = 'play_arrow';
+        status.classList.add('hidden');
+      }
+    }
+
+    function selectPollOption(btn) {
+      document.querySelectorAll('.poll-btn').forEach(b => {
+        b.className = 'poll-btn w-full p-3.5 rounded-2xl bg-white border border-luxury-border text-luxury-dark text-[13px] font-semibold flex items-center gap-2.5 transition-all shadow-xs hover:border-luxury-gold text-left';
+        b.setAttribute('aria-checked', 'false');
+        const ic = b.querySelector('.poll-icon');
+        ic.textContent = 'radio_button_unchecked';
+        ic.style.fontVariationSettings = "'FILL' 0";
+        ic.classList.remove('text-luxury-gold'); ic.classList.add('text-luxury-muted');
+      });
+      btn.className = 'poll-btn w-full p-3.5 rounded-2xl bg-[#FAF5E8] border border-luxury-gold text-luxury-dark text-[13px] font-semibold flex items-center gap-2.5 transition-all shadow-xs text-left';
+      btn.setAttribute('aria-checked', 'true');
+      const ic = btn.querySelector('.poll-icon');
+      ic.textContent = 'check_circle';
+      ic.style.fontVariationSettings = "'FILL' 1";
+      ic.classList.remove('text-luxury-muted'); ic.classList.add('text-luxury-gold');
+    }
+
+    function selectTipStatus(btn, type) {
+      document.querySelectorAll('.tip-btn').forEach(b => {
+        b.classList.remove('bg-[#FAF5E8]', 'border-luxury-gold');
+        b.classList.add('bg-white', 'border-luxury-border');
+        b.querySelector('.tip-check').classList.add('hidden');
+      });
+      btn.classList.remove('bg-white', 'border-luxury-border');
+      btn.classList.add('bg-[#FAF5E8]', 'border-luxury-gold');
+      btn.querySelector('.tip-check').classList.remove('hidden');
+      const fb = document.getElementById('tip-feedback');
+      fb.textContent = type === 'implementing'
+        ? '✓ Excellent! Logged to your executive growth streak.'
+        : '✓ Scheduled reminder set for Friday 9:00 AM.';
+      fb.classList.remove('hidden');
+    }
+
+    function toggleConnect(btn) {
+      btn.classList.remove('bg-luxury-dark', 'text-white');
+      btn.classList.add('bg-luxury-champagne', 'text-luxury-dark', 'border-luxury-gold');
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px] text-luxury-gold">check_circle</span><span>Invitation Sent</span>';
+    }
+
+    function reserveSeat(btn) {
+      btn.classList.remove('bg-luxury-dark', 'text-white');
+      btn.classList.add('bg-[#FAF5E8]', 'text-luxury-dark', 'border-luxury-gold');
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px] text-luxury-gold" style="font-variation-settings: \'FILL\' 1;">verified</span><span>VIP Pass Reserved!</span>';
+    }
+
+    // Initialize initial glowing state
+    updateDeck();
+  </script>
+
+
+<script>
+  (function () {
+    var btn = document.getElementById('growth-tip-more');
+    var txt = document.getElementById('growth-tip-text');
+    if (!btn || !txt) return;
+    btn.addEventListener('click', function () {
+      var open = txt.classList.toggle('line-clamp-4') === false;
+      btn.textContent = open ? 'Less' : 'More';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var btn = document.getElementById('challenge-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      if (btn.dataset.done) return;
+      btn.dataset.done = '1';
+      btn.className = 'w-full py-3.5 rounded-2xl bg-[#FAF5E8] text-luxury-dark border border-luxury-gold/50 font-semibold text-[13.5px] flex items-center justify-center gap-2 transition-colors';
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px] text-luxury-gold" style="font-variation-settings: 'FILL' 1;">check_circle</span> Challenge done · +10 points';
+    });
+  })();
+</script>
+</body></html>
